@@ -102,6 +102,7 @@ main{padding:12px 14px}
 .chrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.chrow:first-of-type{border-top:0}.chbtn{background:#7c2d12;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;flex:0 0 auto}.chtag{font-size:12px;color:var(--sub);flex:0 0 auto}
 .vseep{display:block;margin:10px 12px 0;padding:10px;border-radius:10px;background:#f3efe6;text-align:center;font-weight:600;color:#1d4ed8;text-decoration:none;font-size:14px}
 .mymaplink{display:block;text-align:center;margin-top:10px;font-size:14px;font-weight:600;color:#1d4ed8;text-decoration:none;padding:6px}
+.tile.ph{background-size:cover;background-position:center}.opics.one{grid-template-columns:1fr}.opics.one img{aspect-ratio:16/9}.ob .opics.one img{aspect-ratio:21/9}.ob .opics img{aspect-ratio:16/10}.gimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--sub);margin:8px 2px}
 .seg{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
 .seg button{padding:7px 12px;border-radius:999px;background:var(--grey-s);font-size:12.5px;min-height:36px}
@@ -239,6 +240,11 @@ function droute(keys){const ps=keys.map(k=>P[k]).filter(Boolean);const enc=p=>en
   let u=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${enc(o)}&destination=${enc(d)}`;if(o.pid)u+=`&origin_place_id=${o.pid}`;if(d.pid)u+=`&destination_place_id=${d.pid}`;
   if(w.length){u+=`&waypoints=${w.map(enc).join('%7C')}`;if(w.every(p=>p.pid))u+=`&waypoint_place_ids=${w.map(p=>p.pid).join('%7C')}`}return u}
 const groute=ks=>{const pts=ks.map(k=>P[k]).filter(Boolean);if(pts.length<2)return gmap(pts[0]);const o=pts[0],d=pts[pts.length-1],w=pts.slice(1,-1);return 'https://www.google.com/maps/dir/?api=1&origin='+o.la+','+o.lo+'&destination='+d.la+','+d.lo+(w.length?'&waypoints='+encodeURIComponent(w.map(p=>p.la+','+p.lo).join('|')):'')+'&travelmode=walking'};
+const PV='4';
+const PHOTO={oura:['p_oura'],ropeway:['p_ropeway'],sofukuji:['p_sofukuji'],shikairo:['p_shikairo'],tsuruchan:['p_tsuruchan'],canal:['p_canal'],rooftop:['p_rooftop'],machiya:['p_machiya'],momochi:['p_momochi'],fukcoffee:['p_fukcoffee'],apoc:['p_apoc'],daimyo:['p_daimyo'],shintencho:['p_daimyo'],shofukuji:['p_shofukuji'],lalaport:['p_lalaport'],gunkan:['p_gunkan'],hamanomachi:['p_hamanomachi'],kawataro:['p_kawataro'],kofukuji:['p_kofukuji'],nagahama_mkt:['p_nagahama_mkt'],teamlab:['p_teamlab'],uodana:['p_uodana'],wharf:['p_wharf'],xmas_hakata:['p_xmas_hakata'],zenzai_k:['p_zenzai_k'],glover:['p_glover'],inasa:['p_inasa'],dejima:['p_dejima'],megane:['p_megane'],peace:['p_peace'],chinatown:['p_chinatown'],kushida:['p_kushida'],tochoji:['p_tochoji'],ohori:['p_ohori','p_ohori2'],tower:['p_tower'],xmas_tenjin:['p_xmas_tenjin'],yatai:['p_yatai'],kagetsu:['kagetsu_food','kagetsu_room'],osakaya:['osakaya_food'],ouka:['ouka_food'],sudou:['sudou_food'],dazaifu:['trip_dazaifu_1','trip_dazaifu_2'],yanagawa:['trip_yanagawa_1'],motoyoshiya:['trip_yanagawa_2'],futamigaura:['trip_itoshima_1'],ebisumaru:['trip_itoshima_2'],takeo:['stop_B_1'],takeolib:['stop_B_2'],fujikawa:['stop_A_1'],ashiyu:['stop_A_2']};
+const DISHPIC={'Sara udon':'d_saraudon','Toruko rice':'d_toruko','Kakuni manju':'d_kakuni','Hakata gyoza':'d_gyoza','Bite-size gyoza':'d_gyoza',Mentaiko:'d_mentaiko','Amaou strawberries':'d_amaou',Champon:'d_champon',Castella:'d_castella',Mizutaki:'d_mizutaki',Motsunabe:'d_motsunabe','Tonkotsu ramen':'d_ramen'};
+const ophk=o=>(o.places||[]).find(k=>PHOTO[k]);
+const ptile=p=>PHOTO[p.k]?`<div class="tile ph" style="background-image:url(pics/${PHOTO[p.k][0]}.jpg?v=${PV})"></div>`:tile(p.c);
 const tile=(c,big)=>{const x=TILE[c]||['📍','#efeee9'];return `<div class="tile" style="background:${x[1]}">${x[0]}</div>`};
 
 /* ---------- state helpers ---------- */
@@ -337,7 +343,7 @@ function optCard(day,s,o,pinned,min){
   if(o.arrive)chips.push(`<span class="chip">→ ${esc(o.arrive)}</span>`);
   if(p0.k)chips.push(chipStatus(p0,day.date,min));
   const fd=(o.food||[]).slice(0,3).map(k=>P[k]&&pname(P[k])).filter(Boolean).join(' · ');
-  return `<button class="opt ${pinned?'pin':''}" data-opt="${day.date}|${s.id}|${o.id}">${o.pics?'':tile(p0.c)}<div class="ob">${o.pics?`<div class="opics">${o.pics.map(f=>`<img src="pics/${f}.jpg" alt="">`).join('')}</div>`:''}<div class="on1">${esc(tx(o.name))}</div>${o.look?`<div class="meta">${esc(tx(o.look)).slice(0,110)}${tx(o.look).length>110?'…':''}</div>`:''}<div class="chips">${chips.join('')}</div>${fd?`<div class="meta">🍴 ${esc(fd)}</div>`:''}</div></button>`;
+  return `<button class="opt ${pinned?'pin':''}" data-opt="${day.date}|${s.id}|${o.id}">${(o.pics||ophk(o))?'':tile(p0.c)}<div class="ob">${o.pics?`<div class="opics">${o.pics.map(f=>`<img src="pics/${f}.jpg?v=${PV}" alt="">`).join('')}</div>`:(ophk(o)?`<div class="opics one"><img src="pics/${PHOTO[ophk(o)][0]}.jpg?v=${PV}" alt=""></div>`:'')}<div class="on1">${esc(tx(o.name))}</div>${o.look?`<div class="meta">${esc(tx(o.look)).slice(0,110)}${tx(o.look).length>110?'…':''}</div>`:''}<div class="chips">${chips.join('')}</div>${fd?`<div class="meta">🍴 ${esc(fd)}</div>`:''}</div></button>`;
 }
 function openOpt(key){
   const [date,sid,oid]=key.split('|');const day=dayObj(date);const s=day.slots.find(x=>x.id===sid);const o=s.opts.find(x=>x.id===oid);
@@ -345,7 +351,7 @@ function openOpt(key){
   const pk=date+'/'+sid;const pinned=ST.pins[pk]===oid;
   const p0=P[o.places[0]];
   let h=`<div class="grab"></div><div class="shd"><h2>${esc(tx(o.name))}</h2><button class="x" data-close>${t('close')}</button></div>`;
-  if(o.pics)h+=`<div class="opics big">${o.pics.map(f=>`<img src="pics/${f}.jpg" alt="">`).join('')}</div>`;
+  {const ph=o.pics||(o.places||[]).map(k=>PHOTO[k]&&PHOTO[k][0]).filter(Boolean).slice(0,2);if(ph.length)h+=`<div class="opics big ${ph.length===1?'one':''}">${ph.map(f=>`<img src="pics/${f}.jpg?v=${PV}" alt="">`).join('')}</div>`;}
   h+=`<div class="chips">${o.walk?`<span class="chip c-${o.walk}">${t(o.walk)}</span>`:''}${o.dur?`<span class="chip">⏳ ${esc(durTx(o.dur,min))}</span>`:''}${p0?chipStatus(p0,date,min):''}</div>`;
   if(p0)h+=`<div class="btns"><a class="btn pri" target="_blank" rel="noopener" href="${gmap(p0)}">📍 ${t('maps')}</a><button class="btn" data-taxi="${p0.k}">🚕 ${t('taxi')}</button><a class="btn" target="_blank" rel="noopener" href="${gphotos(p0)}">📷 ${t('photos')}</a></div>`;
   if(p0&&p0.warn)h+=`<div class="warn">${esc(tx(p0.warn))}</div>`;
@@ -364,13 +370,14 @@ function placeRow(p,date,min,from,num,numCol){
   if(!p)return '';
   const d=from&&from.la?` · ${walkMin(dist(from.la,from.lo,p.la,p.lo))} ${t('min')} ${t('walk')}`:'';
   const extra=[p.price?esc(p.price):'',p.book?('📅 '+esc(p.book)):''].filter(Boolean).join(' · ');
-  const lead=num?`<span class="pnum" style="background:${numCol}">${num}</span>`:tile(p.c);
+  const lead=num?`<span class="pnum" style="background:${numCol}">${num}</span>`:ptile(p);
   return `<button class="row" data-place="${p.k}">${lead}<div class="rb"><div class="rn">${esc(pname(p))}</div><div class="rs">${esc(tx(p.d))}</div><div class="chips">${chipStatus(p,date,min)}${p.walk==='hilly'?`<span class="chip c-hilly">${t('hilly')}</span>`:''}</div>${extra||d?`<div class="rs">${extra}${d}</div>`:''}</div><span class="go">›</span></button>`;
 }
 function placeSheet(k){
   const p=P[k];const n=jstNow();const date=ST.day||n.date;const min=n.date===date?n.min:null;
   const r=ranges(p,dowOf(date));
   let h=`<div class="grab"></div><div class="shd"><h2>${esc(pname(p))}</h2><button class="x" data-close>${t('close')}</button></div>`;
+  if(PHOTO[p.k])h+=`<div class="opics big ${PHOTO[p.k].length===1?'one':''}">${PHOTO[p.k].map(f=>`<img src="pics/${f}.jpg?v=${PV}" alt="">`).join('')}</div>`;
   h+=`<div class="chips">${chipStatus(p,date,min)}${p.walk?`<span class="chip c-${p.walk}">${t(p.walk)}</span>`:''}${p.price?`<span class="chip">${esc(p.price)}</span>`:''}${p.book?`<span class="chip c-book">📅 ${esc(p.book)}</span>`:''}</div>`;
   h+=`<div class="sec p">${esc(tx(p.d))}</div>`;
   if(r&&r.length&&!(r[0][0]===0&&r[0][1]>=1440))h+=`<div class="small" style="margin-top:6px">🕒 ${r.map(x=>fmt(x[0])+'–'+fmt(x[1])).join(', ')}</div>`;
@@ -473,7 +480,7 @@ function vVote(){
     h+=`<h3 style="margin:18px 2px 8px">${esc(tx(g.night))}</h3>${g.intro?`<div class="small" style="margin:-4px 2px 8px">${esc(tx(g.intro))}</div>`:''}`;const IC=g.icons||['🍽️','🪑','💴'];
     g.opts.forEach(o=>{const p=P[o.k];if(!p)return;const on=my[gi]===o.k;
       const imgs=o.img||(o.pics||[]).map(kd=>o.k+'_'+kd);
-      h+=`<div class="vcard ${on?'on':''}">${imgs.length?`<div class="vpics ${imgs.length===1?'one':''}">${imgs.map(f=>`<div class="vph"><img src="pics/${f}.jpg" alt=""></div>`).join('')}</div><a class="vmore" target="_blank" rel="noopener" href="${gphotos(p)}">📷 ${ST.lang==='zh'?'更多照片':'More photos'}</a>`:(o.k!=='mitsui'&&o.k!=='marriott'?`<a class="vseep" target="_blank" rel="noopener" href="${gphotos(p)}">📷 ${ST.lang==='zh'?'看照片':'See photos'}</a>`:'')}
+      h+=`<div class="vcard ${on?'on':''}">${imgs.length?`<div class="vpics ${imgs.length===1?'one':''}">${imgs.map(f=>`<div class="vph"><img src="pics/${f}.jpg?v=${PV}" alt=""></div>`).join('')}</div><a class="vmore" target="_blank" rel="noopener" href="${gphotos(p)}">📷 ${ST.lang==='zh'?'更多照片':'More photos'}</a>`:(o.k!=='mitsui'&&o.k!=='marriott'?`<a class="vseep" target="_blank" rel="noopener" href="${gphotos(p)}">📷 ${ST.lang==='zh'?'看照片':'See photos'}</a>`:'')}
       <div class="vbody"><div class="vname">${esc(o.title?tx(o.title):pname(p))}</div>
       <div class="vrow">${IC[0]} ${esc(tx(o.what))}</div><div class="vrow">${IC[1]} ${esc(tx(o.room))}</div><div class="vrow">${IC[2]} ${esc(tx(o.price))}</div>
       <div class="vrow vgood">＋ ${esc(tx(o.plus))}</div><div class="vrow vbad">－ ${esc(tx(o.minus))}</div>
@@ -537,7 +544,7 @@ function vGuide(){
   let h=`<div class="seg">${[['nga','cNga'],['fuk','cFuk']].map(([k,l])=>`<button data-gc="${k}" class="${cy===k?'on':''}">${t(l)}</button>`).join('')}</div>`;
   h+=`<div class="card"><h4 class="gh">${esc(tx(G.title))}</h4>${G.lines.map((l,i)=>`<div class="gl"><div class="gn">${i+1}</div><div><b>${esc(tx(l[0]))}.</b> ${esc(tx(l[1]))}<div class="gsee">${ST.lang==='zh'?'去看看：':'See it:'} ${links(l[2])}</div></div></div>`).join('')}</div>`;
   h+=`<div class="card"><h4 class="gh">${ST.lang==='zh'?'出发前要知道':'Know before you go'}</h4>${G.know.map(k=>`<div class="gk"><b>${esc(tx(k[0]))}.</b> ${esc(tx(k[1]))}</div>`).join('')}</div>`;
-  h+=`<div class="card"><h4 class="gh">${ST.lang==='zh'?'吃什么':'What to eat'}</h4><div class="small" style="margin-bottom:6px">${esc(tx(G.eatIntro))}</div>${G.eat.map(e=>`<div class="ge"><div class="gd"><b>${esc(tx(e[0]))}</b><a class="gp" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0][0]+' '+(cy==='fuk'?'Fukuoka':'Nagasaki'))}">📷</a></div><div class="small">${esc(tx(e[1]))}</div><div class="gsee">${links(e[2])}</div></div>`).join('')}</div>`;
+  h+=`<div class="card"><h4 class="gh">${ST.lang==='zh'?'吃什么':'What to eat'}</h4><div class="small" style="margin-bottom:6px">${esc(tx(G.eatIntro))}</div>${G.eat.map(e=>`<div class="ge">${DISHPIC[e[0][0]]?`<img class="gimg" src="pics/${DISHPIC[e[0][0]]}.jpg?v=${PV}" alt="">`:''}<div class="gd"><b>${esc(tx(e[0]))}</b><a class="gp" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0][0]+' '+(cy==='fuk'?'Fukuoka':'Nagasaki'))}">📷</a></div><div class="small">${esc(tx(e[1]))}</div><div class="gsee">${links(e[2])}</div></div>`).join('')}</div>`;
   return h;
 }
 
