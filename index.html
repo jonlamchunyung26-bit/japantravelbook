@@ -101,6 +101,7 @@ main{padding:12px 14px}
 .opics{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:0 0 8px;border-radius:10px;overflow:hidden}.opics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.opics.big{margin:4px 0 10px}
 .chrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.chrow:first-of-type{border-top:0}.chbtn{background:#7c2d12;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;flex:0 0 auto}.chtag{font-size:12px;color:var(--sub);flex:0 0 auto}
 .vseep{display:block;margin:10px 12px 0;padding:10px;border-radius:10px;background:#f3efe6;text-align:center;font-weight:600;color:#1d4ed8;text-decoration:none;font-size:14px}
+.mymaplink{display:block;text-align:center;margin-top:10px;font-size:14px;font-weight:600;color:#1d4ed8;text-decoration:none;padding:6px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--sub);margin:8px 2px}
 .seg{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
 .seg button{padding:7px 12px;border-radius:999px;background:var(--grey-s);font-size:12.5px;min-height:36px}
@@ -232,6 +233,8 @@ function walkMin(m){return Math.max(1,Math.round(m*1.3/75))}
 /* ---------- links ---------- */
 const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.la+','+p.lo)+'&query_place_id='+encodeURIComponent(p.pid);
 const gphotos=p=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent((p.ja||p.en)+' '+(['takeo','ureshino'].includes(p.a)?'Saga':(p.city==='fuk'?'Fukuoka':'Nagasaki')));
+const MYMAP='1hMVIV_BoEUhK7_3-wWMWDD5Xtc2HKFI';
+const mymap=(la,lo,z)=>`https://www.google.com/maps/d/viewer?mid=${MYMAP}`+(la?`&ll=${la},${lo}&z=${z||17}`:'');
 function droute(keys){const ps=keys.map(k=>P[k]).filter(Boolean);const enc=p=>encodeURIComponent(p.en);const o=ps[0],d=ps[ps.length-1],w=ps.slice(1,-1);
   let u=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${enc(o)}&destination=${enc(d)}`;if(o.pid)u+=`&origin_place_id=${o.pid}`;if(d.pid)u+=`&destination_place_id=${d.pid}`;
   if(w.length){u+=`&waypoints=${w.map(enc).join('%7C')}`;if(w.every(p=>p.pid))u+=`&waypoint_place_ids=${w.map(p=>p.pid).join('%7C')}`}return u}
@@ -373,6 +376,7 @@ function placeSheet(k){
   if(r&&r.length&&!(r[0][0]===0&&r[0][1]>=1440))h+=`<div class="small" style="margin-top:6px">🕒 ${r.map(x=>fmt(x[0])+'–'+fmt(x[1])).join(', ')}</div>`;
   if(p.warn)h+=`<div class="warn">${esc(tx(p.warn))}</div>`;
   h+=`<div class="btns"><a class="btn pri" target="_blank" rel="noopener" href="${gmap(p)}">📍 ${t('maps')}</a><button class="btn" data-taxi="${p.k}">🚕 ${t('taxi')}</button></div><div class="btns" style="margin-top:8px"><a class="btn" target="_blank" rel="noopener" href="${gphotos(p)}">📷 ${t('photos')}</a></div>`;
+  if(!p.nomap||p.la)h+=`<a class="mymaplink" target="_blank" rel="noopener" href="${mymap(p.la,p.lo)}">🗺️ ${ST.lang==='zh'?'在我们的行程地图上查看':'See on our trip map'} ↗</a>`;
   sheet(h);
 }
 function taxiCard(k){
@@ -598,7 +602,7 @@ function vMap(){
   svg+=pinsSvg+labs+`<g transform="translate(${12*u},${M.H-14*u})"><rect x="${-5*u}" y="${-14*u}" width="${sb+55*u}" height="${22*u}" rx="${5*u}" fill="rgba(255,255,255,.85)"/><line x1="0" y1="0" x2="${sb}" y2="0" stroke="#1c1c1a" stroke-width="${2*u}"/><line x1="0" y1="${-4*u}" x2="0" y2="${4*u}" stroke="#1c1c1a" stroke-width="${2*u}"/><line x1="${sb}" y1="${-4*u}" x2="${sb}" y2="${4*u}" stroke="#1c1c1a" stroke-width="${2*u}"/><text x="${sb+6*u}" y="${4*u}" font-size="${11*u}" font-weight="700">${km?'1 km':'500 m'}</text></g><g transform="translate(${M.W-18*u},${26*u})"><path d="M0 ${-14*u} L${6*u} ${4*u} L0 0 L${-6*u} ${4*u} Z" fill="#1c1c1a"/><text x="${-4*u}" y="${18*u}" font-size="${11*u}" font-weight="700">N</text></g></svg>`;
   /* ---- page ---- */
   const HELP={today:["Today's options. Ring colour = morning / afternoon / evening. Numbered pins = the walking route, in order. 🏨 = your hotel.","今天的选项。圈的颜色＝上午/下午/晚上；带数字的是步行路线的顺序。🏨＝酒店。"],food:["Restaurants open now or opening within the hour.","现在营业或一小时内开门的餐厅。"],shop:["Shops, markets and shopping streets.","商店、市场和购物街。"],all:["Every place in the book for this city.","这座城市的所有地点。"]};
-  let h=`<div class="seg">${[['nga','cNga'],['fuk','cFuk']].map(([k,l])=>`<button data-mc="${k}" class="${cy===k?'on':''}">${t(l)}</button>`).join('')}</div><div class="seg">${[['today','fToday'],['food','fFood'],['shop','mShop'],['all','fAll']].map(([k,l])=>`<button data-mf="${k}" class="${mode===k?'on':''}">${t(l)}</button>`).join('')}</div>`;
+  let h=`<a class="btn dark" style="display:block;margin-bottom:10px;text-align:center" target="_blank" rel="noopener" href="${mymap(cy==='fuk'?33.5904:32.7520,cy==='fuk'?130.4000:129.8740,cy==='fuk'?13:14)}">🗺️ ${ST.lang==='zh'?'打开我们的行程地图（所有地点和图层）':'Open our trip map (all places, all layers)'} ↗</a><div class="seg">${[['nga','cNga'],['fuk','cFuk']].map(([k,l])=>`<button data-mc="${k}" class="${cy===k?'on':''}">${t(l)}</button>`).join('')}</div><div class="seg">${[['today','fToday'],['food','fFood'],['shop','mShop'],['all','fAll']].map(([k,l])=>`<button data-mf="${k}" class="${mode===k?'on':''}">${t(l)}</button>`).join('')}</div>`;
   h+=`<div class="maphelp">${esc(tx(HELP[mode]))}${groups.some(g=>g.its.length>1)?' '+esc(tx(["A small black number = that many places in the same spot; tap to see them.","小黑圈数字＝同一处有几个地点，点击查看。"])):''}${wide?' '+esc(t('swipemap')):''}</div>`;
   h+=`<div class="mapwrap${wide?' wide':''}" id="mapwrap" data-fx="${fx.toFixed(3)}">${svg}</div>`;
   h+=`<div class="legend">${mode==='today'?Object.values(PART).map(([c,l])=>`<span><b style="color:${c}">●</b> ${tx(l)}</span>`).join(''):[['food',['Food','餐厅']],['sight',['Sights','景点']],['shop',['Shopping','购物']]].map(([k,l])=>`<span><b style="color:${KIND[k]}">◯</b> ${tx(l)}</span>`).join('')}<span><b style="color:#e8a35c">━</b> ${tx(cy==='fuk'?T.legend[7]:T.legend[5])}</span><span><b style="color:#8a8a84">┅</b> ${tx(T.legend[6])}</span></div>`;
