@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Japan Trip Travel Book</title>
+<meta name="claude:search" content="A phone-friendly family travel book for a December trip to Nagasaki and Fukuoka, Japan. Day-by-day plans with options by mood, food and shopping lists, maps, a city guide, a family vote and a yen-to-ringgit converter. Works like a pocket itinerary app with English and Chinese text.">
 <style>
 :root{--ink:#1c1c1a;--sub:#5f5f5a;--line:#e3e2dc;--bg:#f5f4f0;--card:#fff;--blue:#1d4ed8;--blue-s:#e8eefc;--teal:#0f766e;--amber:#b45309;--amber-s:#fdf0d5;--green:#1f6f3a;--green-s:#e3f3e7;--red:#b42318;--red-s:#fde8e6;--grey-s:#efeee9;--purple:#6d28d9}
 *{box-sizing:border-box}
@@ -126,6 +127,15 @@ body.big .aplus{background:var(--ink);color:#fff}
 .check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px}
 .check input{width:22px;height:22px;margin:0;flex-shrink:0}
 .soon{background:#fff;border:1px dashed #cfcec7;border-radius:13px;padding:16px;text-align:center;color:var(--sub)}
+.htitle{min-width:0;line-height:1.2}
+.fxb{background:#fdf0d5;border-color:#f0d9a8;color:#7a4a00;padding:6px 8px;font-size:12.5px;white-space:nowrap}
+.rmx{color:#7a4a00;font-weight:600;white-space:nowrap}.chip:has(.rmx){white-space:normal}
+.fxdir{display:flex;gap:6px;margin:4px 0 10px}.fxdir button{flex:1;padding:10px;border-radius:10px;background:var(--grey-s);font-weight:700;min-height:44px}.fxdir button.on{background:var(--ink);color:#fff}
+.fxin{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:14px;padding:4px 14px;background:#fff}.fxin span{font-size:26px;font-weight:800;color:var(--sub)}.fxin input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:32px;font-weight:800;padding:6px 0;background:none;color:var(--ink)}
+.fxout{margin:10px 0 4px;padding:14px;border-radius:14px;background:var(--amber-s);text-align:center}.fxout .big{font-size:38px;font-weight:800;line-height:1.1;color:#5a3600;white-space:nowrap}.fxout .sm{font-size:13.5px;color:#7a4a00;margin-top:4px;min-height:18px}
+.fxq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.fxq button{padding:10px 4px;border-radius:10px;background:var(--grey-s);font-weight:700;font-size:15px;min-height:44px}
+.fxt{width:100%;border-collapse:collapse;font-size:15px}.fxt td{padding:7px 4px;border-top:1px solid var(--line)}.fxt td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.fxr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.fxr input{width:96px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px}
 .foot{text-align:center;font-size:11.5px;color:#8a8a84;margin:24px 0 8px}
 .foot button{color:#8a8a84;text-decoration:underline;font-size:11.5px}
 </style>
@@ -134,7 +144,7 @@ body.big .aplus{background:var(--ink);color:#fff}
 <div class="app">
 <header>
   <div class="hrow"><div class="htitle" id="htitle"></div>
-    <div style="display:flex;gap:6px;align-items:center"><button class="aplus" id="aplus" aria-label="Larger text">A+</button><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><button class="aplus fxb" id="fxbtn" aria-label="Yen to ringgit converter">¥⇄RM</button><button class="aplus" id="aplus" aria-label="Larger text">A+</button><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></div></div>
   <div class="days" id="days"></div>
 </header>
 <main id="main"></main>
@@ -194,13 +204,20 @@ const T={
 const AREAS={gion:[["Hotel / Gion / Canal City","酒店/祇园/运河城"],33.5920,130.4125],hakata:[["Hakata Station","博多站"],33.5897,130.4190],nakasu:[["Nakasu / Kawabata","中洲/川端"],33.5925,130.4075],tenjin:[["Tenjin","天神"],33.5905,130.3990],ohori:[["Ohori Park","大濠公园"],33.5862,130.3765],nagahama:[["Nagahama market","长滨市场"],33.5947,130.3896],momochi:[["Fukuoka Tower / Momochi","福冈塔/百道"],33.5930,130.3530],dazaifu:[["Dazaifu","太宰府"],33.5200,130.5340],yanagawa:[["Yanagawa","柳川"],33.1675,130.4130],itoshima:[["Itoshima","系岛"],33.6000,130.1700],mojiko:[["Mojiko / Karato","门司港/唐户"],33.9500,130.9550],htb:[["Huis Ten Bosch","豪斯登堡"],33.0897,129.7919],yufuin:[["Yufuin","由布院"],33.2664,131.3695],airport:[["Fukuoka Airport","福冈机场"],33.5838,130.4442],station:[["Hotel / station","酒店/车站"],32.7519,129.8700],glover:[["Glover / Oura","哥拉巴园/大浦"],32.7350,129.8700],peace:[["Peace Park","和平公园"],32.7750,129.8645],dejima:[["Dejima / wharf","出岛/码头"],32.7438,129.8730],chinatown:[["Chinatown","中华街"],32.7415,129.8755],hamanomachi:[["Hamanomachi / Meganebashi","滨町/眼镜桥"],32.7440,129.8800],inasa:[["Mt Inasa","稻佐山"],32.7526,129.8495],takeo:[["Takeo","武雄"],33.1920,130.0200],ureshino:[["Ureshino","嬉野"],33.0970,129.9830]};
 const TILE={street:["🏮","#fbe9d8"],nabe:["🍲","#fdf0d5"],yatai:["🏮","#fde8e6"],boat:["🛶","#e1eef8"],plane:["✈️","#e8eefc"],hotel:["🏨","#e8eefc"],mall:["🛍️","#efe9fb"],garden:["🌷","#e3f3e7"],lift:["🚡","#e8eefc"],church:["⛪","#eef2f6"],museum:["🏛️","#efeee9"],park:["🕊️","#e3f3e7"],harbour:["⚓","#e1eef8"],lantern:["🏮","#fde8e6"],bridge:["🌉","#e1eef8"],temple:["⛩️","#fde8e6"],shop:["🛍️","#efe9fb"],view:["🌃","#e5e3f7"],tree:["🌳","#e3f3e7"],library:["📚","#f6efe2"],gate:["🏯","#fde8e6"],onsen:["♨️","#fdf0d5"],ryotei:["🍱","#fdf0d5"],washoku:["🍱","#fdf0d5"],yakiniku:["🥩","#fde8e6"],sushi:["🍣","#fde8e6"],noodle:["🍜","#fdf0d5"],cafe:["☕","#f3ece3"],gyoza:["🥟","#fdf0d5"],sweets:["🍰","#fbe9f1"],burger:["🍔","#fdf0d5"],seafood:["🦐","#e1eef8"],tofu:["🫘","#f6efe2"],bento:["🍱","#fdf0d5"]};
 const ST={lang:'en',day:null,view:'today',pins:{},override:null,mapF:'today',eatA:null};
-try{const s=JSON.parse(localStorage.getItem('jtb')||'{}');Object.assign(ST,{lang:s.lang||'en',pins:s.pins||{},checks:s.checks||{},big:!!s.big,loc:s.loc||null,votes:s.votes||{}})}catch(e){ST.checks={}}
-function save(){try{localStorage.setItem('jtb',JSON.stringify({lang:ST.lang,pins:ST.pins,checks:ST.checks,big:ST.big,loc:ST.loc,votes:ST.votes}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('jtb')||'{}');Object.assign(ST,{lang:s.lang||'en',pins:s.pins||{},checks:s.checks||{},big:!!s.big,loc:s.loc||null,votes:s.votes||{},rate:+s.rate||null})}catch(e){ST.checks={}}
+function save(){try{localStorage.setItem('jtb',JSON.stringify({lang:ST.lang,pins:ST.pins,checks:ST.checks,big:ST.big,loc:ST.loc,votes:ST.votes,rate:ST.rate}))}catch(e){}}
 const L=()=>ST.lang==='zh'?1:0;
 const t=k=>T[k][L()];
 const tx=a=>Array.isArray(a)?(a[L()]||a[0]):(a||'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pname=p=>ST.lang==='zh'?(p.zh||p.en):p.en;
+
+/* ---------- yen → ringgit ---------- */
+const FX0=0.0257,FXDATE=['9 Dec 2026','2026年12月9日']; /* mid-market, RM per ¥1 */
+const fxr=()=>(ST.rate>0.005&&ST.rate<0.1)?ST.rate:FX0;
+const rmNum=v=>{const r=v<20?Math.round(v*10)/10:Math.round(v);return r.toLocaleString('en-US',{maximumFractionDigits:1})};
+const yNum=v=>Math.round(v).toLocaleString('en-US');
+function addRM(html){return html.replace(/¥\s?(\d[\d,]*)(?:\s*[–-]\s*(\d[\d,]*))?(?![\d,])(?![^<]{0,16}RM)/g,(m,a,b)=>{const n=x=>+x.replace(/,/g,'');if(n(a)<100)return m;return m+` <span class="rmx">≈RM${rmNum(n(a)*fxr())}${b?'–'+rmNum(n(b)*fxr()):''}</span>`})}
 
 /* ---------- time (Japan) ---------- */
 function jstNow(){
@@ -270,6 +287,7 @@ function shell(){
   const ht=document.getElementById('htitle');ht.textContent=t('title');
   let taps=0,tm;ht.onclick=()=>{taps++;clearTimeout(tm);tm=setTimeout(()=>taps=0,800);if(taps>=3){taps=0;testTime()}};
   document.getElementById('aplus').onclick=()=>{ST.big=!ST.big;save();render()};
+  document.getElementById('fxbtn').onclick=()=>fxSheet();
   document.querySelectorAll('.lang button').forEach(b=>{b.classList.toggle('on',b.dataset.l===ST.lang);b.onclick=()=>{ST.lang=b.dataset.l;save();render()}});
   const cur=currentDay();
   document.getElementById('days').innerHTML=`<button data-d="prep" class="${ST.view==='prep'?'on':''}">${t('prep')}</button>`+DAYCHIPS.filter(([d])=>BUILT.includes(d)).map(([d,l])=>`<button data-d="${d}" class="${ST.view!=='prep'&&ST.day===d?'on':''} ${cur===d?'today':''}">${tx(l)}</button>`).join('');
@@ -281,7 +299,7 @@ function shell(){
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ST.view=b.dataset.v;render();try{window.scrollTo(0,0)}catch(e){}});
 }
 function render(){shell();const m=document.getElementById('main');
-  m.innerHTML=({today:vToday,eat:vEat,map:vMap,guide:vGuide,prep:vPrep,vote:vVote}[ST.view]||vToday)()+(ST.override?`<div class="foot">${esc(ST.override.replace('T',' '))} JST (test)</div>`:'');
+  m.innerHTML=addRM(({today:vToday,eat:vEat,map:vMap,guide:vGuide,prep:vPrep,vote:vVote}[ST.view]||vToday)())+(ST.override?`<div class="foot">${esc(ST.override.replace('T',' '))} JST (test)</div>`:'');
   bind();}
 
 /* ---------- Today ---------- */
@@ -636,7 +654,7 @@ function vPrep(){
 }
 
 /* ---------- sheets & binding ---------- */
-function sheet(h){const s=document.getElementById('sheet');const was=s.classList.contains('show');document.getElementById('pane').innerHTML=h.replace('<div class="grab"></div><div class="shd">','<div class="shd"><div class="grab" style="position:absolute;left:50%;top:2px;transform:translateX(-50%);margin:0"></div>')+`<div class="closebar"><button data-close>✕ ${t('close')}</button></div>`;document.getElementById('pane').scrollTop=0;s.classList.add('show');if(!was){try{history.pushState({sh:1},'')}catch(e){}}bindSheet()}
+function sheet(h){const s=document.getElementById('sheet');const was=s.classList.contains('show');document.getElementById('pane').innerHTML=(h.includes('data-nofx')?h:addRM(h)).replace('<div class="grab"></div><div class="shd">','<div class="shd"><div class="grab" style="position:absolute;left:50%;top:2px;transform:translateX(-50%);margin:0"></div>')+`<div class="closebar"><button data-close>✕ ${t('close')}</button></div>`;document.getElementById('pane').scrollTop=0;s.classList.add('show');if(!was){try{history.pushState({sh:1},'')}catch(e){}}bindSheet()}
 function closeSheet(fromPop){const s=document.getElementById('sheet');if(!s.classList.contains('show'))return;s.classList.remove('show');if(fromPop!==true){try{if(history.state&&history.state.sh)history.back()}catch(e){}}}
 window.addEventListener('popstate',()=>closeSheet(true));
 document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -667,6 +685,31 @@ function bind(){
   m.querySelectorAll('[data-grp]').forEach(g=>g.onclick=()=>{const ks=g.dataset.grp.split(',');if(ks.length===1)placeSheet(ks[0]);else{const n=jstNow();const date=ST.day||n.date;sheet(`<div class="grab"></div><div class="shd"><h2>${ST.lang==='zh'?ks.length+'个地点':ks.length+' places here'}</h2><button class="x" data-close>${t('close')}</button></div>`+ks.map(k=>placeRow(P[k],date,n.date===date?n.min:null)).join(''))}});
   m.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{ST.checks=ST.checks||{};ST.checks[c.dataset.ck]=c.checked;save()});
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ST.day=b.dataset.go;ST.view='today';render()});
+}
+function fxSheet(){
+  const zh=ST.lang==='zh';const dir=ST.fxDir||'y';const r=fxr();
+  const quick=dir==='y'?[500,1000,3000,5000,10000,30000]:[10,50,100,200,500,1000];
+  const tbl=[100,500,1000,2000,5000,10000,20000,50000];
+  const k1=rmNum(1000*r);
+  let h=`<div class="grab"></div><div class="shd"><h2>${zh?'日元 ⇄ 令吉':'Yen ⇄ Ringgit'}</h2><button class="x" data-close>${t('close')}</button></div>
+  <div class="fxdir" data-nofx><button data-fxd="y" class="${dir==='y'?'on':''}">¥ → RM</button><button data-fxd="r" class="${dir==='r'?'on':''}">RM → ¥</button></div>
+  <label class="fxin"><span>${dir==='y'?'¥':'RM'}</span><input id="fxa" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(ST.fxAmt||'')}" aria-label="${zh?'金额':'Amount'}"></label>
+  <div class="fxout"><div class="big" id="fxo">—</div><div class="sm" id="fxs"></div></div>
+  <div class="fxq">${quick.map(q=>`<button data-fxq="${q}">${dir==='y'?'¥'+yNum(q):'RM'+yNum(q)}</button>`).join('')}</div>
+  <div class="sec"><h4>${zh?'速查表':'Quick table'}</h4><table class="fxt">${tbl.map(y=>`<tr><td>¥${yNum(y)}</td><td>RM${rmNum(y*r)}</td></tr>`).join('')}</table>
+  <div class="small" style="margin-top:6px">${zh?`心算：¥1,000 ≈ RM${k1}——去掉三个零，再乘以${k1}。`:`Mental maths: ¥1,000 ≈ RM${k1} — drop three zeros, then times ${k1}.`}</div></div>
+  <div class="sec"><h4>${zh?'汇率':'Rate'}</h4><div class="fxr"><span>RM</span><input id="fxrate" type="text" inputmode="decimal" value="${(r*100).toFixed(3)}" aria-label="RM per 100 yen"><span>${zh?'每 ¥100':'per ¥100'}</span>${ST.rate?`<button class="mini" id="fxreset">${zh?'恢复默认':'Reset'}</button>`:''}</div>
+  <div class="small" style="margin-top:6px">${ST.rate?(zh?`使用你输入的汇率（¥${(1/r).toFixed(1)} = RM1）。`:`Using your own rate (¥${(1/r).toFixed(1)} per RM1).`):(zh?`默认为${tx(FXDATE)}的市场中间价（约¥${(1/r).toFixed(1)} = RM1）。`:`Default is the mid-market rate on ${tx(FXDATE)} (about ¥${(1/r).toFixed(1)} per RM1).`)} ${zh?'刷卡或换钱的汇率通常差1–3%。输入你卡上或换钱店的汇率，整本手册里的RM金额都会跟着更新。':'Card and money-changer rates are usually 1–3% worse. Type in your own rate and every RM figure in the book updates.'}</div></div>`;
+  sheet(h);
+  const a=document.getElementById('fxa'),o=document.getElementById('fxo'),s=document.getElementById('fxs');
+  const upd=()=>{ST.fxAmt=a.value;const v=parseFloat(a.value.replace(/[^\d.]/g,''));if(!(v>0)){o.textContent='—';s.textContent=zh?'输入金额，或点下面的按钮':'Type an amount or tap a button below';return}
+    if(dir==='y'){const x=v*r;o.textContent='RM '+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});s.textContent=(zh?'5人平分：每人 RM':'Split 5 ways: RM')+(x/5).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(zh?'':' each')}
+    else{const x=v/r;o.textContent='¥ '+yNum(x);s.textContent=zh?`RM${v} 约可换 ¥${yNum(x)}（市场中间价）`:`RM${v} buys about ¥${yNum(x)} at this rate`}};
+  a.oninput=upd;upd();
+  document.querySelectorAll('[data-fxq]').forEach(b=>b.onclick=()=>{a.value=b.dataset.fxq;upd()});
+  document.querySelectorAll('[data-fxd]').forEach(b=>b.onclick=()=>{if(b.dataset.fxd===dir)return;ST.fxDir=b.dataset.fxd;ST.fxAmt='';fxSheet()});
+  const ri=document.getElementById('fxrate');ri.onchange=()=>{const v=parseFloat(ri.value);if(v>0.5&&v<10){ST.rate=v/100;save();fxSheet();render()}else ri.value=(fxr()*100).toFixed(3)};
+  const rs=document.getElementById('fxreset');if(rs)rs.onclick=()=>{ST.rate=null;save();fxSheet();render()};
 }
 function testTime(){
   sheet(`<div class="grab"></div><div class="shd"><h2>${t('testtime')}</h2><button class="x" data-close>${t('close')}</button></div><div class="sec"><input id="tin" type="datetime-local" value="${ST.override||'2026-12-16T11:40'}" style="font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%"></div><div class="btns"><button class="btn pri" id="tset">OK</button><button class="btn" id="treset">${t('resettime')}</button></div>`);
